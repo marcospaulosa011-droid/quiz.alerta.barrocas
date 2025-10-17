@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Alerta Barrocas - Dengue</title>
+<style>
+  body {
+    font-family: 'Comic Sans MS', sans-serif;
+    background: linear-gradient(to right, #ffe57f, #ffab91);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  #quizContainer {
+    background-color: #ffffffcc;
+    border: 3px solid #ff5722;
+    border-radius: 15px;
+    padding: 30px 20px;
+    width: 500px;
+    box-shadow: 5px 5px 20px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+
+  h1 {
+    color: #d32f2f;
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+
+  #question {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .option {
+    background-color: #ffccbc;
+    color: #bf360c;
+    border: none;
+    padding: 12px;
+    width: 100%;
+    margin-bottom: 12px;
+    cursor: pointer;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.3s;
+  }
+
+  .option:hover {
+    background-color: #ff8a65;
+    color: white;
+    transform: scale(1.05);
+  }
+
+  #scoreBoard {
+    font-size: 18px;
+    margin-top: 15px;
+    color: #d84315;
+  }
+
+  #message {
+    font-size: 16px;
+    margin-top: 15px;
+    color: #4e342e;
+    min-height: 40px;
+  }
+
+  #restartBtn {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 16px;
+    background-color: #ff5722;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    display: none;
+    transition: background-color 0.3s;
+  }
+
+  #restartBtn:hover {
+    background-color: #e64a19;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="quizContainer">
+  <h1>🦟 Quiz Alerta Barrocas 🏡</h1>
+  <div id="question"></div>
+  <div id="options"></div>
+  <div id="scoreBoard">Pontuação: 0</div>
+  <div id="message">Responda corretamente e aprenda a prevenir a dengue! 🌱</div>
+  <button id="restartBtn">🔄 Refazer Quiz</button>
+</div>
+
+<script>
+  const questions = [
+    {question:"Qual mosquito transmite a dengue? 🦟", options:["Aedes aegypti","Culex","Anopheles","Percevejo"], answer:"Aedes aegypti", tip:"O Aedes aegypti transmite dengue, zika e chikungunya! ⚠️"},
+    {question:"Onde o mosquito da dengue se reproduz? 💧", options:["Água parada","Terra seca","Ar puro","Areia da praia"], answer:"Água parada", tip:"Água parada em vasos, garrafas ou pneus é o criadouro do mosquito! 🚫💧"},
+    {question:"Qual medida ajuda a prevenir a dengue? 🏠", options:["Tampar caixas d'água","Plantar flores","Deixar água acumulada","Acender vela"], answer:"Tampar caixas d'água", tip:"Tampar caixas d'água evita a proliferação do mosquito! 🛡️"},
+    {question:"Qual é um sintoma da dengue? 🤒", options:["Febre alta","Cabelo caindo","Coceira nos olhos","Dor de ouvido"], answer:"Febre alta", tip:"Febre alta, dor de cabeça e manchas vermelhas são sintomas comuns! 🌡️"},
+    {question:"O mosquito da dengue pica durante o dia ou a noite? 🌞🌜", options:["Durante o dia","Durante a noite","Apenas ao amanhecer","Não pica"], answer:"Durante o dia", tip:"O Aedes aegypti é mais ativo durante o dia! ☀️"},
+    {question:"Água limpa também pode ser foco do mosquito? 💦", options:["Sim","Não","Apenas em rios","Apenas no mar"], answer:"Sim", tip:"Água limpa parada, mesmo em vasos, pode servir de criadouro! ⚠️"},
+    {question:"Qual medida NÃO ajuda a prevenir a dengue? ❌", options:["Eliminar água parada","Tampar caixas d'água","Plantar flores em vasos com água","Usar repelente"], answer:"Plantar flores em vasos com água", tip:"Vasos com água parada podem gerar focos! 🚫🌸"},
+    {question:"Qual doença NÃO é transmitida pelo Aedes aegypti? 🦟", options:["Malária","Dengue","Zika","Chikungunya"], answer:"Malária", tip:"A malária é transmitida pelo mosquito Anopheles, não pelo Aedes aegypti! ⚠️"},
+    {question:"Qual é a cor do mosquito Aedes aegypti? 🖌️", options:["Preto com listras brancas","Verde","Marrom","Amarelo"], answer:"Preto com listras brancas", tip:"Ele é preto com listras brancas nas pernas e corpo! 🦟"},
+    {question:"O que fazer com pneus velhos para evitar dengue? 🚗", options:["Guardar cobertos ou descartar corretamente","Deixar na rua","Queimar","Enterrar na areia"], answer:"Guardar cobertos ou descartar corretamente", tip:"Pneus acumulam água; cubra ou descarte corretamente! ♻️"}
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const scoreBoard = document.getElementById("scoreBoard");
+  const message = document.getElementById("message");
+  const restartBtn = document.getElementById("restartBtn");
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function showQuestion() {
+    const q = questions[currentQuestion];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+    const shuffledOptions = shuffle([...q.options]);
+    shuffledOptions.forEach(option => {
+      const button = document.createElement("button");
+      button.textContent = option;
+      button.classList.add("option");
+      button.addEventListener("click", () => selectOption(option));
+      optionsEl.appendChild(button);
+    });
+  }
+
+  function selectOption(selected) {
+    const correct = questions[currentQuestion].answer;
+    const tip = questions[currentQuestion].tip;
+
+    if (selected === correct) {
+      score += 10;
+      message.textContent = "✅ Correto! " + tip + " - Alerta Barrocas";
+    } else {
+      message.textContent = "❌ Errado! " + tip + " - Alerta Barrocas";
+    }
+
+    scoreBoard.textContent = "Pontuação: " + score;
+
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      setTimeout(showQuestion, 1500);
+    } else {
+      setTimeout(() => {
+        questionEl.textContent = "🎉 Quiz Finalizado! 🎉";
+        optionsEl.innerHTML = "";
+        message.textContent = "Parabéns! Sua pontuação final: " + score + " pontos. 🏆";
+        restartBtn.style.display = "inline-block";
+      }, 1500);
+    }
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    scoreBoard.textContent = "Pontuação: 0";
+    message.textContent = "Responda corretamente e aprenda a prevenir a dengue! 🌱";
+    restartBtn.style.display = "none";
+    showQuestion();
+  }
+
+  restartBtn.addEventListener("click", restartQuiz);
+
+  showQuestion();
+</script>
+
+</body>
+</html>
